@@ -1,0 +1,255 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\Mcal}{\mathcal{X}}
+
+\title{Задание №11. Краевые задачи}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+\newpage
+
+\section{Постановка задачи}
+Пусть дана система вида
+\begin{equation}
+	\label{eq:general}
+	\frac{d^2 X}{dt^2} = f(t, X, \dot X),
+\end{equation}
+где $X = X(t)$, $X \colon \R \to \R^d$ --- вектор-функция, $d$ --- размерность задачи.
+Требуется найти решение системы \eqref{eq:general} на интервале $t \in [a; b]$,
+для которого известны граничные условия
+\begin{equation}
+	\label{eq:bc-general}
+	X(a) = X_a, \qquad X(b) = X_b.
+\end{equation}
+
+В качестве нелинейной краевой задачи взят осциллятор Ван дер Поля~--- Дюффинга
+\begin{equation}
+	\label{eq:problem}
+	\frac{d^2 X}{dt^2} = f(X, \dot X) = \mu \left(1 - \abs{X}^2\right) \dot X - X - \beta \abs{X}^2 X,
+	\qquad X = \begin{pmatrix} x \\ y \end{pmatrix}, \qquad \abs{X}^2 = x^2 + y^2,
+\end{equation}
+или в покомпонентной записи
+\begin{equation}
+	\label{eq:problem-components}
+	\begin{cases}
+		\ddot x = \mu \left(1 - x^2 - y^2\right) \dot x - x - \beta \left(x^2 + y^2\right) x, \\
+		\ddot y = \mu \left(1 - x^2 - y^2\right) \dot y - y - \beta \left(x^2 + y^2\right) y.
+	\end{cases}
+\end{equation}
+
+Задача рассматривается на интервале $\left[0; \dfrac{\pi}{4}\right]$ при следующих значениях параметров и граничных условий:
+\begin{equation}
+	\label{eq:params}
+	\beta = 3, \qquad \mu = 2, \qquad
+	X_a = \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \qquad
+	X_b = \begin{pmatrix} 0 \\ 1 \end{pmatrix}.
+\end{equation}
+
+Аналитическое решение краевой задачи \eqref{eq:problem}, \eqref{eq:params} имеет вид
+\begin{equation}
+	\label{eq:exact}
+	X_*(t) = \begin{pmatrix} \cos 2t \\ \sin 2t \end{pmatrix}, \qquad
+	\dot X_*(t) = 2 \begin{pmatrix} -\sin 2t \\ \cos 2t \end{pmatrix}, \qquad t \in \left[0; \frac{\pi}{4}\right],
+\end{equation}
+а скорости на концах интервала равны
+\begin{equation}
+	\label{eq:exact-velocities}
+	Y_a^* = \dot X_*(0) = \begin{pmatrix} 0 \\ 2 \end{pmatrix}, \qquad
+	Y_b^* = \dot X_*\!\left(\frac{\pi}{4}\right) = \begin{pmatrix} -2 \\ 0 \end{pmatrix}.
+\end{equation}
+
+\section{Метод пристрелки}
+\subsection{Пристрелка слева}
+Дополним условие на левом конце интервала условием $\dot X(0) = Y_a = (u_a, w_a)^T$, где компоненты вектора $Y_a$ пока неизвестны.
+Получается задача Коши, которая в виде системы первого порядка для вектора $Z = (x, y, v_x, v_y)^T$, где $v_x = \dot x$, $v_y = \dot y$, с учётом значений параметров \eqref{eq:params} и граничного условия $X(0) = X_a$ имеет вид
+\begin{equation}
+	\label{eq:cauchy-left}
+	\begin{gathered}
+	\begin{cases}
+		\dot x = v_x, \\
+		\dot y = v_y, \\
+		\dot v_x = 2 \left(1 - x^2 - y^2\right) v_x - x - 3 \left(x^2 + y^2\right) x, \\
+		\dot v_y = 2 \left(1 - x^2 - y^2\right) v_y - y - 3 \left(x^2 + y^2\right) y,
+	\end{cases}\\
+	x(0) = 1, \qquad y(0) = 0, \qquad v_x(0) = u_a, \qquad v_y(0) = w_a.
+	\end{gathered}
+\end{equation}
+Обозначим компоненты её решения $\tilde x(t; Y_a)$, $\tilde y(t; Y_a)$, а вектор $\tilde X(t; Y_a) = (\tilde x, \tilde y)^T$.
+На правом конце интервала получится вектор $\tilde X(\pi/4; Y_a)$, вообще говоря, не совпадающий с $X_b = (0, 1)^T$.
+Определим функцию невязки
+\begin{equation}
+	\label{eq:Phi}
+	\Phi(Y_a) = \tilde X\!\left(\frac{\pi}{4}; Y_a\right) - X_b
+	= \begin{pmatrix} \tilde x\!\left(\dfrac{\pi}{4}; Y_a\right) \\[2ex] \tilde y\!\left(\dfrac{\pi}{4}; Y_a\right) - 1 \end{pmatrix}.
+\end{equation}
+Вектор $Y_a$ является начальной скоростью решения краевой задачи тогда и только тогда, когда
+\begin{equation}
+	\label{eq:Phi-eq}
+	\Phi(Y_a) = 0.
+\end{equation}
+
+\subsection{Пристрелка справа}
+Зададим на правом конце интервала скорость $\dot X(\pi/4) = Y_b = (u_b, w_b)^T$ и проинтегрируем систему \eqref{eq:cauchy-left} с отрицательным шагом $-h$ от $t = \pi/4$ к $t = 0$, взяв в качестве начальных условий $X(\pi/4) = X_b$, $\dot X(\pi/4) = Y_b$.
+В программе интегрирование с отрицательным шагом выполняется через замену независимой переменной $\tau = \pi/4 - t$, после чего задача Коши принимает вид
+\begin{equation}
+	\label{eq:cauchy-right}
+	\begin{gathered}
+	\begin{cases}
+		\dfrac{dx}{d\tau} = -v_x, \\[1.5ex]
+		\dfrac{dy}{d\tau} = -v_y, \\[1.5ex]
+		\dfrac{dv_x}{d\tau} = -\left[2 \left(1 - x^2 - y^2\right) v_x - x - 3 \left(x^2 + y^2\right) x\right], \\[1.5ex]
+		\dfrac{dv_y}{d\tau} = -\left[2 \left(1 - x^2 - y^2\right) v_y - y - 3 \left(x^2 + y^2\right) y\right],
+	\end{cases}\\
+	x(0) = 0, \qquad y(0) = 1, \qquad v_x(0) = u_b, \qquad v_y(0) = w_b.
+	\end{gathered}
+\end{equation}
+Здесь значения $x$, $y$, $v_x$, $v_y$ --- функции переменной $\tau$, а узлу $\tau_i = i h$ соответствует момент времени $t = \pi/4 - i h$.
+Получив решение $\tilde X(0; Y_b)$, определим функцию невязки
+\begin{equation}
+	\label{eq:Psi}
+	\Psi(Y_b) = \tilde X(0; Y_b) - X_a
+	= \begin{pmatrix} \tilde x(0; Y_b) - 1 \\[1ex] \tilde y(0; Y_b) \end{pmatrix}, \qquad \Psi(Y_b) = 0.
+\end{equation}
+
+\subsection{Решение уравнений пристрелки методом Ньютона}
+Задачи Коши \eqref{eq:cauchy-left} и \eqref{eq:cauchy-right} решаются методом Рунге~--- Кутты четвёртого порядка с постоянным шагом $h = \dfrac{\pi/4}{n}$ на сетке $t_i = i h$, $i = 0, \dots, n$.
+Функции $\Phi$ и $\Psi$ нелинейны, поэтому уравнения \eqref{eq:Phi-eq} и \eqref{eq:Psi} решаются многомерным методом Ньютона.
+Для пристрелки слева итерация имеет вид
+\begin{equation}
+	\label{eq:newton-shoot}
+	Y_a^{(k+1)} = Y_a^{(k)} + \Delta Y, \qquad
+	J_k\, \Delta Y = -\Phi\!\left(Y_a^{(k)}\right), \qquad
+	J_k = \frac{\partial \Phi}{\partial Y_a}\!\left(Y_a^{(k)}\right),
+\end{equation}
+где $J_k$ --- матрица Якоби размера $2 \times 2$, вычисляемая конечными разностями с шагом $\delta = \sqrt{\eps}$ по каждой компоненте $Y_a$; линейная система относительно поправки $\Delta Y$ решается методом Гаусса с выбором ведущего элемента.
+Для пристрелки справа итерация записывается так же, с заменой $\Phi$, $Y_a$ на $\Psi$, $Y_b$.
+
+В качестве начального приближения берётся состояние покоя $Y^{(0)} = (0, 0)^T$.
+Итерации заканчиваются, когда $\norm{\Delta Y}_\infty < 10^{-12}$.
+
+\section{Метод сеток}
+\subsection{Разностная аппроксимация}
+Введём равномерную сетку $t_i = i h$, $h = \dfrac{\pi/4}{n}$, $i = 0, \dots, n$, и обозначим $x_i \approx x(t_i)$, $y_i \approx y(t_i)$.
+Производные в уравнениях \eqref{eq:problem-components} аппроксимируются центральными разностями (обе имеют второй порядок точности):
+\begin{equation}
+	\label{eq:fd}
+	\begin{gathered}
+	\ddot x(t_i) \approx \frac{x_{i+1} - 2 x_i + x_{i-1}}{h^2}, \qquad
+	\dot x(t_i) \approx \frac{x_{i+1} - x_{i-1}}{2 h},\\
+	\ddot y(t_i) \approx \frac{y_{i+1} - 2 y_i + y_{i-1}}{h^2}, \qquad
+	\dot y(t_i) \approx \frac{y_{i+1} - y_{i-1}}{2 h},
+	\end{gathered}
+\end{equation}
+где $i = 1, \dots, n - 1$.
+
+\subsection{Промежуточная система алгебраических уравнений}
+Подстановка разностей \eqref{eq:fd} в уравнения \eqref{eq:problem-components} даёт для каждого внутреннего узла $i = 1, \dots, n - 1$ два уравнения, связывающих значения искомых функций в трёх соседних узлах $i - 1$, $i$, $i + 1$.
+Введём обозначения
+\begin{equation}
+	\label{eq:notations}
+	r_i^2 = x_i^2 + y_i^2, \qquad u_i = \frac{x_{i+1} - x_{i-1}}{2 h}, \qquad w_i = \frac{y_{i+1} - y_{i-1}}{2 h}.
+\end{equation}
+Тогда при $i = 1, \dots, n - 1$
+\begin{equation}
+	\label{eq:system-components}
+	\begin{cases}
+		\dfrac{x_{i+1} - 2 x_i + x_{i-1}}{h^2} = 2 \left(1 - r_i^2\right) u_i - x_i - 3 r_i^2 x_i, \\[2.5ex]
+		\dfrac{y_{i+1} - 2 y_i + y_{i-1}}{h^2} = 2 \left(1 - r_i^2\right) w_i - y_i - 3 r_i^2 y_i.
+	\end{cases}
+\end{equation}
+Дополнив их двумя уравнениями, соответствующими граничным условиям,
+\begin{equation}
+	\label{eq:system-bc}
+	x_0 = 1, \qquad y_0 = 0, \qquad x_n = 0, \qquad y_n = 1,
+\end{equation}
+получим нелинейную систему из $2 (n + 1)$ алгебраических уравнений относительно того же числа неизвестных $(x_0, y_0, x_1, y_1, \dots, x_n, y_n)$.
+Система нелинейна из-за произведений $\left(1 - r_i^2\right) u_i$, $\left(1 - r_i^2\right) w_i$ и $r_i^2 x_i$, $r_i^2 y_i$.
+
+\subsection{Решение системы методом Ньютона}
+Обозначим через $\Mcal = (x_0, y_0, x_1, y_1, \dots, x_n, y_n)^T$ вектор неизвестных системы \eqref{eq:system-components}--\eqref{eq:system-bc}, а через $F(\Mcal)$ --- вектор её невязки, т.\,е. каждое уравнение записано в виде <<левая часть $-$ правая часть>>.
+Система $F(\Mcal) = 0$ решается методом Ньютона:
+\begin{equation}
+	\label{eq:newton-grid}
+	\Mcal^{(k + 1)} = \Mcal^{(k)} + \Delta \Mcal, \qquad
+	J\!\left(\Mcal^{(k)}\right) \Delta \Mcal = -F\!\left(\Mcal^{(k)}\right),
+\end{equation}
+где $J = \partial F / \partial \Mcal$ --- матрица Якоби, вычисляемая конечными разностями; линейная система относительно поправки $\Delta \Mcal$ решается методом Гаусса с выбором ведущего элемента.
+В качестве начального приближения берётся линейная интерполяция между граничными точками:
+\begin{equation}
+	\label{eq:initial-guess}
+	x_i^{(0)} = 1 - \frac{i}{n}, \qquad y_i^{(0)} = \frac{i}{n}, \qquad i = 0, \dots, n.
+\end{equation}
+Итерации заканчиваются при $\norm{\Delta \Mcal}_\infty < 10^{-10}$.
+
+\section{Результаты}
+Основной расчёт выполнен при $n = 200$, то есть $h = \dfrac{\pi}{800} \approx 3{,}93 \cdot 10^{-3}$; для проверки порядков точности шаг также уменьшался вдвое.
+При пристрелке слева метод Ньютона, стартовавший из состояния покоя $Y^{(0)} = (0, 0)^T$, сошёлся за 7 итераций и дал начальную скорость
+\begin{equation}
+	\label{eq:Ya-num}
+	Y_a = \begin{pmatrix} -7{,}77 \cdot 10^{-11} \\ 2{,}00000 \end{pmatrix},
+\end{equation}
+при пристрелке справа --- тоже за 7 итераций:
+\begin{equation}
+	\label{eq:Yb-num}
+	Y_b = \begin{pmatrix} -2{,}00000 \\ 1{,}02 \cdot 10^{-9} \end{pmatrix}.
+\end{equation}
+Оба вектора отличаются от точных значений \eqref{eq:exact-velocities} не более чем на $10^{-8}$.
+Для метода сеток метод Ньютона, стартовавший из линейной интерполяции \eqref{eq:initial-guess}, сошёлся за 6 итераций.
+
+Обозначим через $X_{\text{л}}$, $X_{\text{п}}$, $X_{\text{с}}$ решения, полученные пристрелкой слева, пристрелкой справа и методом сеток, а через
+\[
+	\norm{U}_\infty = \max_{0 \le i \le n} \max\left(\abs{u_i}, \abs{w_i}\right)
+\]
+--- максимум модуля компонент вектора $U = (u_i, w_i)^T$ по узлам сетки.
+В табл.~\ref{tab:errors} приведены отклонения каждого решения от точного и друг от друга.
+\begin{table}[H]
+	\centering
+	\caption{Максимальные отклонения численных решений от точного и друг от друга}
+	\label{tab:errors}
+	\begin{tabular}{rccccc}
+		\toprule
+		& \multicolumn{3}{c}{$\norm{X - X_*}_\infty$} & \multicolumn{2}{c}{Разность решений} \\
+		\cmidrule(lr){2-4} \cmidrule(lr){5-6}
+		$n$ & $X = X_{\text{л}}$ & $X = X_{\text{п}}$ & $X = X_{\text{с}}$ & $\norm{X_{\text{л}} - X_{\text{п}}}_\infty$ & $\norm{X_{\text{л}} - X_{\text{с}}}_\infty$ \\
+		\midrule
+		100 & $3{,}66 \cdot 10^{-9}$ & $3{,}65 \cdot 10^{-9}$ & $1{,}73 \cdot 10^{-5}$ & $1{,}09 \cdot 10^{-11}$ & $1{,}73 \cdot 10^{-5}$ \\
+		200 & $2{,}29 \cdot 10^{-10}$ & $2{,}29 \cdot 10^{-10}$ & $4{,}32 \cdot 10^{-6}$ & $3{,}42 \cdot 10^{-13}$ & $4{,}32 \cdot 10^{-6}$ \\
+		400 & $1{,}43 \cdot 10^{-11}$ & $1{,}43 \cdot 10^{-11}$ & $1{,}08 \cdot 10^{-6}$ & $1{,}16 \cdot 10^{-14}$ & $1{,}08 \cdot 10^{-6}$ \\
+		800 & $8{,}91 \cdot 10^{-13}$ & $8{,}92 \cdot 10^{-13}$ & $2{,}70 \cdot 10^{-7}$ & $2{,}22 \cdot 10^{-16}$ & $2{,}70 \cdot 10^{-7}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Из табл.~\ref{tab:errors} видно, что решения, полученные пристрелкой слева и справа, совпадают между собой с точностью не хуже $10^{-11}$, а их отличие от решения методом сеток равно погрешности самого метода сеток.
+При удвоении числа узлов погрешность пристрелки уменьшается в $16$ раз, что соответствует четвёртому порядку метода Рунге~--- Кутты, а погрешность метода сеток --- в $4$ раза, что соответствует второму порядку центральных разностей \eqref{eq:fd}.
+На рис.~\ref{fig:solution} приведены компоненты решения, полученного тремя методами, на рис.~\ref{fig:errors} --- отклонения численных решений от точного.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{solution.pdf}
+	\caption{Компоненты решения краевой задачи при $n = 200$: пристрелка слева, пристрелка справа и метод сеток (маркеры --- каждый десятый узел сетки). Толстая линия --- точное решение \eqref{eq:exact}.}
+	\label{fig:solution}
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.62\textwidth]{errors.pdf}
+	\caption{Отклонения численных решений от точного при $n = 200$.}
+	\label{fig:errors}
+\end{figure}
+
+\end{document}
