@@ -27,7 +27,6 @@ program test_problem
     z = [exact_position(t), exact_velocity(t)]
     dz_exact = [exact_velocity(t), -4.0_dp * exact_position(t)]
     error = max(error, maxval(abs(rhs_forward(t, z) - dz_exact)))
-    error = max(error, maxval(abs(rhs_backward(t, z) + dz_exact)))
   end do
   call assert_close(error, 0.0_dp, 1.0e-13_dp, 'the exact solution satisfies the equation')
 

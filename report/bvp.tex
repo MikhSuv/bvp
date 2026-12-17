@@ -81,13 +81,13 @@
 \begin{equation}
 	\label{eq:cauchy-left}
 	\begin{gathered}
-	\begin{cases}
-		\dot x = v_x, \\
-		\dot y = v_y, \\
-		\dot v_x = 2 \left(1 - x^2 - y^2\right) v_x - x - 3 \left(x^2 + y^2\right) x, \\
-		\dot v_y = 2 \left(1 - x^2 - y^2\right) v_y - y - 3 \left(x^2 + y^2\right) y,
-	\end{cases}\\
-	x(0) = 1, \qquad y(0) = 0, \qquad v_x(0) = u_a, \qquad v_y(0) = w_a.
+		\begin{cases}
+			\dot x = v_x,                                                                 \\
+			\dot y = v_y,                                                                 \\
+			\dot v_x = 2 \left(1 - x^2 - y^2\right) v_x - x - 3 \left(x^2 + y^2\right) x, \\
+			\dot v_y = 2 \left(1 - x^2 - y^2\right) v_y - y - 3 \left(x^2 + y^2\right) y,
+		\end{cases}\\
+		x(0) = 1, \qquad y(0) = 0, \qquad v_x(0) = u_a, \qquad v_y(0) = w_a.
 	\end{gathered}
 \end{equation}
 Обозначим компоненты её решения $\tilde x(t; Y_a)$, $\tilde y(t; Y_a)$, а вектор $\tilde X(t; Y_a) = (\tilde x, \tilde y)^T$.
@@ -110,13 +110,13 @@
 \begin{equation}
 	\label{eq:cauchy-right}
 	\begin{gathered}
-	\begin{cases}
-		\dfrac{dx}{d\tau} = -v_x, \\[1.5ex]
-		\dfrac{dy}{d\tau} = -v_y, \\[1.5ex]
-		\dfrac{dv_x}{d\tau} = -\left[2 \left(1 - x^2 - y^2\right) v_x - x - 3 \left(x^2 + y^2\right) x\right], \\[1.5ex]
-		\dfrac{dv_y}{d\tau} = -\left[2 \left(1 - x^2 - y^2\right) v_y - y - 3 \left(x^2 + y^2\right) y\right],
-	\end{cases}\\
-	x(0) = 0, \qquad y(0) = 1, \qquad v_x(0) = u_b, \qquad v_y(0) = w_b.
+		\begin{cases}
+			\dfrac{dx}{d\tau} = -v_x,                                                                              \\[1.5ex]
+			\dfrac{dy}{d\tau} = -v_y,                                                                              \\[1.5ex]
+			\dfrac{dv_x}{d\tau} = -\left[2 \left(1 - x^2 - y^2\right) v_x - x - 3 \left(x^2 + y^2\right) x\right], \\[1.5ex]
+			\dfrac{dv_y}{d\tau} = -\left[2 \left(1 - x^2 - y^2\right) v_y - y - 3 \left(x^2 + y^2\right) y\right],
+		\end{cases}\\
+		x(0) = 0, \qquad y(0) = 1, \qquad v_x(0) = u_b, \qquad v_y(0) = w_b.
 	\end{gathered}
 \end{equation}
 Здесь значения $x$, $y$, $v_x$, $v_y$ --- функции переменной $\tau$, а узлу $\tau_i = i h$ соответствует момент времени $t = \pi/4 - i h$.
@@ -129,20 +129,8 @@
 
 \subsection{Решение уравнений пристрелки методом Ньютона}
 Задачи Коши \eqref{eq:cauchy-left} и \eqref{eq:cauchy-right} решаются методом Рунге~--- Кутты четвёртого порядка с постоянным шагом $h = \dfrac{\pi/4}{n}$ на сетке $t_i = i h$, $i = 0, \dots, n$.
-Функции $\Phi$ и $\Psi$ нелинейны, поэтому уравнения \eqref{eq:Phi-eq} и \eqref{eq:Psi} решаются многомерным методом Ньютона.
-Для пристрелки слева итерация имеет вид
-\begin{equation}
-	\label{eq:newton-shoot}
-	Y_a^{(k+1)} = Y_a^{(k)} + \Delta Y, \qquad
-	J_k\, \Delta Y = -\Phi\!\left(Y_a^{(k)}\right), \qquad
-	J_k = \frac{\partial \Phi}{\partial Y_a}\!\left(Y_a^{(k)}\right),
-\end{equation}
-где $J_k$ --- матрица Якоби размера $2 \times 2$, вычисляемая конечными разностями с шагом $\delta = \sqrt{\eps}$ по каждой компоненте $Y_a$; линейная система относительно поправки $\Delta Y$ решается методом Гаусса с выбором ведущего элемента.
-Для пристрелки справа итерация записывается так же, с заменой $\Phi$, $Y_a$ на $\Psi$, $Y_b$.
-
-В качестве начального приближения берётся состояние покоя $Y^{(0)} = (0, 0)^T$.
-Итерации заканчиваются, когда $\norm{\Delta Y}_\infty < 10^{-12}$.
-
+Функции $\Phi$ и $\Psi$ нелинейны,
+поэтому уравнения \eqref{eq:Phi-eq} и \eqref{eq:Psi} решаются многомерным методом Ньютона.
 \section{Метод сеток}
 \subsection{Разностная аппроксимация}
 Введём равномерную сетку $t_i = i h$, $h = \dfrac{\pi/4}{n}$, $i = 0, \dots, n$, и обозначим $x_i \approx x(t_i)$, $y_i \approx y(t_i)$.
@@ -150,10 +138,10 @@
 \begin{equation}
 	\label{eq:fd}
 	\begin{gathered}
-	\ddot x(t_i) \approx \frac{x_{i+1} - 2 x_i + x_{i-1}}{h^2}, \qquad
-	\dot x(t_i) \approx \frac{x_{i+1} - x_{i-1}}{2 h},\\
-	\ddot y(t_i) \approx \frac{y_{i+1} - 2 y_i + y_{i-1}}{h^2}, \qquad
-	\dot y(t_i) \approx \frac{y_{i+1} - y_{i-1}}{2 h},
+		\ddot x(t_i) \approx \frac{x_{i+1} - 2 x_i + x_{i-1}}{h^2}, \qquad
+		\dot x(t_i) \approx \frac{x_{i+1} - x_{i-1}}{2 h},\\
+		\ddot y(t_i) \approx \frac{y_{i+1} - 2 y_i + y_{i-1}}{h^2}, \qquad
+		\dot y(t_i) \approx \frac{y_{i+1} - y_{i-1}}{2 h},
 	\end{gathered}
 \end{equation}
 где $i = 1, \dots, n - 1$.
@@ -182,20 +170,13 @@
 Система нелинейна из-за произведений $\left(1 - r_i^2\right) u_i$, $\left(1 - r_i^2\right) w_i$ и $r_i^2 x_i$, $r_i^2 y_i$.
 
 \subsection{Решение системы методом Ньютона}
-Обозначим через $\Mcal = (x_0, y_0, x_1, y_1, \dots, x_n, y_n)^T$ вектор неизвестных системы \eqref{eq:system-components}--\eqref{eq:system-bc}, а через $F(\Mcal)$ --- вектор её невязки, т.\,е. каждое уравнение записано в виде <<левая часть $-$ правая часть>>.
-Система $F(\Mcal) = 0$ решается методом Ньютона:
-\begin{equation}
-	\label{eq:newton-grid}
-	\Mcal^{(k + 1)} = \Mcal^{(k)} + \Delta \Mcal, \qquad
-	J\!\left(\Mcal^{(k)}\right) \Delta \Mcal = -F\!\left(\Mcal^{(k)}\right),
-\end{equation}
-где $J = \partial F / \partial \Mcal$ --- матрица Якоби, вычисляемая конечными разностями; линейная система относительно поправки $\Delta \Mcal$ решается методом Гаусса с выбором ведущего элемента.
+Обозначим через $\Mcal = (x_0, y_0, x_1, y_1, \dots, x_n, y_n)^T$ вектор неизвестных системы \eqref{eq:system-components}--\eqref{eq:system-bc}, а через $F(\Mcal)$ --- вектор её невязки.
+Система $F(\Mcal) = 0$ решается методом Ньютона.
 В качестве начального приближения берётся линейная интерполяция между граничными точками:
 \begin{equation}
 	\label{eq:initial-guess}
 	x_i^{(0)} = 1 - \frac{i}{n}, \qquad y_i^{(0)} = \frac{i}{n}, \qquad i = 0, \dots, n.
 \end{equation}
-Итерации заканчиваются при $\norm{\Delta \Mcal}_\infty < 10^{-10}$.
 
 \section{Результаты}
 Основной расчёт выполнен при $n = 200$, то есть $h = \dfrac{\pi}{800} \approx 3{,}93 \cdot 10^{-3}$; для проверки порядков точности шаг также уменьшался вдвое.
@@ -224,14 +205,14 @@
 	\label{tab:errors}
 	\begin{tabular}{rccccc}
 		\toprule
-		& \multicolumn{3}{c}{$\norm{X - X_*}_\infty$} & \multicolumn{2}{c}{Разность решений} \\
+		    & \multicolumn{3}{c}{$\norm{X - X_*}_\infty$} & \multicolumn{2}{c}{Разность решений}                                                                                                                      \\
 		\cmidrule(lr){2-4} \cmidrule(lr){5-6}
-		$n$ & $X = X_{\text{л}}$ & $X = X_{\text{п}}$ & $X = X_{\text{с}}$ & $\norm{X_{\text{л}} - X_{\text{п}}}_\infty$ & $\norm{X_{\text{л}} - X_{\text{с}}}_\infty$ \\
+		$n$ & $X = X_{\text{л}}$                          & $X = X_{\text{п}}$                   & $X = X_{\text{с}}$     & $\norm{X_{\text{л}} - X_{\text{п}}}_\infty$ & $\norm{X_{\text{л}} - X_{\text{с}}}_\infty$ \\
 		\midrule
-		100 & $3{,}66 \cdot 10^{-9}$ & $3{,}65 \cdot 10^{-9}$ & $1{,}73 \cdot 10^{-5}$ & $1{,}09 \cdot 10^{-11}$ & $1{,}73 \cdot 10^{-5}$ \\
-		200 & $2{,}29 \cdot 10^{-10}$ & $2{,}29 \cdot 10^{-10}$ & $4{,}32 \cdot 10^{-6}$ & $3{,}42 \cdot 10^{-13}$ & $4{,}32 \cdot 10^{-6}$ \\
-		400 & $1{,}43 \cdot 10^{-11}$ & $1{,}43 \cdot 10^{-11}$ & $1{,}08 \cdot 10^{-6}$ & $1{,}16 \cdot 10^{-14}$ & $1{,}08 \cdot 10^{-6}$ \\
-		800 & $8{,}91 \cdot 10^{-13}$ & $8{,}92 \cdot 10^{-13}$ & $2{,}70 \cdot 10^{-7}$ & $2{,}22 \cdot 10^{-16}$ & $2{,}70 \cdot 10^{-7}$ \\
+		100 & $3{,}66 \cdot 10^{-9}$                      & $3{,}65 \cdot 10^{-9}$               & $1{,}73 \cdot 10^{-5}$ & $1{,}09 \cdot 10^{-11}$                     & $1{,}73 \cdot 10^{-5}$                      \\
+		200 & $2{,}29 \cdot 10^{-10}$                     & $2{,}29 \cdot 10^{-10}$              & $4{,}32 \cdot 10^{-6}$ & $3{,}42 \cdot 10^{-13}$                     & $4{,}32 \cdot 10^{-6}$                      \\
+		400 & $1{,}43 \cdot 10^{-11}$                     & $1{,}43 \cdot 10^{-11}$              & $1{,}08 \cdot 10^{-6}$ & $1{,}16 \cdot 10^{-14}$                     & $1{,}08 \cdot 10^{-6}$                      \\
+		800 & $8{,}91 \cdot 10^{-13}$                     & $8{,}92 \cdot 10^{-13}$              & $2{,}70 \cdot 10^{-7}$ & $2{,}22 \cdot 10^{-16}$                     & $2{,}70 \cdot 10^{-7}$                      \\
 		\bottomrule
 	\end{tabular}
 \end{table}

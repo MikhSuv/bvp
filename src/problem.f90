@@ -3,9 +3,9 @@
 !   X'' = f(X, X') = mu*(1 - |X|^2)*X' - X - beta*|X|^2*X,
 !   X(a) = X_a,  X(b) = X_b,
 !
-! where X = (x, y)^T and |X|^2 = x^2 + y^2 (the van der Pol -- Duffing
-! oscillator). As a first-order system for the state Z = (x, y, v_x, v_y)^T,
-! V = (v_x, v_y)^T = X', it reads
+! where X = (x, y) and |X|^2 = x^2 + y^2
+! As a first-order system for the state Z = (x, y, v_x, v_y),
+! V = (v_x, v_y) = X'
 !
 !   x'   = v_x
 !   y'   = v_y
@@ -13,7 +13,7 @@
 !   v_y' = mu*(1 - x^2 - y^2)*v_y - y - beta*(x^2 + y^2)*y
 !
 ! For the parameters and boundary values given below the problem has the
-! exact solution X_*(t) = (cos(2t), sin(2t))^T.
+! exact solution X_*(t) = (cos(2t), sin(2t)).
 module problem_conditions
   use precision_mod
   implicit none
@@ -32,19 +32,18 @@ module problem_conditions
   real(dp), parameter :: x_b(2) = [0.0_dp, 1.0_dp]
 
   ! Number of intervals of the grid t_i = a + i*h, i = 0, ..., n;
-  ! the constant step h = (b - a)/n is returned by grid_step.
   integer, parameter :: n = 200
 
-  ! Newton iteration: initial guess for the unknown velocity (state of rest),
-  ! stopping tolerances on the Newton step, maximum number of iterations
+  ! Newton iteration: initial guess for the unknown velocity of the shooting
+  ! method (state of rest), stopping tolerance on the Newton step and maximum
+  ! number of iterations of the grid method
   real(dp), parameter :: y_start(2) = [0.0_dp, 0.0_dp]
-  real(dp), parameter :: tol_shooting = 1.0e-12_dp
   real(dp), parameter :: tol_grid = 1.0e-10_dp
   integer, parameter :: max_iter = 50
 
   public :: a, b, mu, beta, x_a, x_b, n
-  public :: y_start, tol_shooting, tol_grid, max_iter
-  public :: grid_step, rhs_forward, rhs_backward
+  public :: y_start, tol_grid, max_iter
+  public :: grid_step, rhs_forward
   public :: exact_position, exact_velocity
 
 contains
@@ -77,18 +76,6 @@ contains
     dz(1:2) = z(3:4)
     dz(3:4) = mu * (1.0_dp - r2) * z(3:4) - (1.0_dp + beta * r2) * z(1:2)
   end function rhs_forward
-
-  ! Right-hand side of the time-reversed system dZ/dtau = rhs_backward(tau, Z)
-  ! with tau = b - t. Passing to tau = b - t only changes the sign of the
-  ! derivatives; the components v_x, v_y of the state are still the velocities
-  ! dX/dt.
-  pure function rhs_backward(tau, z) result(dz)
-    real(dp), intent(in) :: tau
-    real(dp), intent(in) :: z(:)
-    real(dp) :: dz(size(z))
-
-    dz = -rhs_forward(tau, z)
-  end function rhs_backward
 
   ! Exact position X_*(t) of the boundary value problem.
   pure function exact_position(t) result(x)
