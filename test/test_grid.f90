@@ -10,7 +10,7 @@ program test_grid
   implicit none
 
   real(dp) :: v(2*(n + 1)), v_exact(2*(n + 1))
-  real(dp), allocatable :: x_grid(:, :), x_left(:, :)
+  real(dp) :: x_grid(0:n, 2), x_left(0:n, 2)
   real(dp) :: e1, e2, ratio
   integer :: i
 
@@ -38,7 +38,7 @@ program test_grid
   call assert_close(max_error(x_grid), 0.0_dp, 1.0e-5_dp, 'grid solution vs exact')
 
   ! The grid solution coincides with the shooting solution up to O(h^2)
-  x_left = trajectory_left(find_velocity_left(n, max_iter, tol_shooting), n)
+  x_left = left_shooting(rhs_forward, a, b, x_a, x_b, n, y_start)
   call assert_close(maxval(abs(x_grid - x_left)), 0.0_dp, 1.0e-5_dp, &
     'grid and shooting solutions coincide')
 
@@ -49,6 +49,5 @@ program test_grid
   ratio = e1 / e2
   call assert_true(ratio > 2.5_dp .and. ratio < 6.5_dp, 'the grid error is O(h^2)')
 
-  deallocate(x_grid, x_left)
   call finish()
 end program test_grid

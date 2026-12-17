@@ -49,9 +49,7 @@ contains
     end do
   end function initial_guess
 
-  ! Residual F(v) of the algebraic system: each equation is written as
-  ! "left-hand side - right-hand side", the unknowns are ordered as in
-  ! initial_guess.
+  ! Residual F(v) of the algebraic system
   !
   ! Arguments:
   !   v - vector of 2(k + 1) unknowns;
