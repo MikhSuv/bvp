@@ -4,8 +4,9 @@
 \usepackage[utf8]{inputenc}
 \usepackage[russian]{babel}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{graphicx}
-\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
 \usepackage{float}
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{hyperref}
@@ -16,13 +17,36 @@
 \newcommand{\norm}[1]{\lVert #1 \rVert}
 \newcommand{\Mcal}{\mathcal{X}}
 
+\definecolor{exactcolor}{HTML}{BDBDBD}
+\definecolor{leftcolor}{HTML}{1F77B4}
+\definecolor{rightcolor}{HTML}{2CA02C}
+\definecolor{gridcolor}{HTML}{D62728}
+\pgfplotsset{
+	exact/.style = {exactcolor, line width = 2.6pt},
+	shooting left/.style = {leftcolor, dashed, line width = 0.9pt},
+	shooting right/.style = {rightcolor, dash dot, line width = 0.9pt},
+	grid method/.style = {gridcolor, line width = 0.9pt},
+	grid marks/.style = {grid method, only marks, mark = *, mark size = 1.3pt, each nth point = 10, filter discard warning = false},
+	plot design/.style = {
+		xmin = 0, xmax = pi/4,
+		xtick = {0, pi/16, pi/8, 3*pi/16, pi/4},
+		xticklabels = {$0$, $\pi/16$, $\pi/8$, $3\pi/16$, $\pi/4$},
+		xlabel = $t$,
+		grid = major,
+		grid style = {black!25, dotted},
+		tick label style = {font = \small},
+		label style = {font = \small},
+		legend style = {font = \small, draw = black!40, fill = white, at = {(0.04, 0.05)}, anchor = south west},
+		legend cell align = left,
+	},
+}
+
 \title{Задание №11. Краевые задачи}
-\author{}
+\author{Суворов Михаил}
 \date{\today}
 
 \begin{document}
 \maketitle
-\newpage
 
 \section{Постановка задачи}
 Пусть дана система вида
@@ -65,19 +89,13 @@
 \begin{equation}
 	\label{eq:exact}
 	X_*(t) = \begin{pmatrix} \cos 2t \\ \sin 2t \end{pmatrix}, \qquad
-	\dot X_*(t) = 2 \begin{pmatrix} -\sin 2t \\ \cos 2t \end{pmatrix}, \qquad t \in \left[0; \frac{\pi}{4}\right],
-\end{equation}
-а скорости на концах интервала равны
-\begin{equation}
-	\label{eq:exact-velocities}
-	Y_a^* = \dot X_*(0) = \begin{pmatrix} 0 \\ 2 \end{pmatrix}, \qquad
-	Y_b^* = \dot X_*\!\left(\frac{\pi}{4}\right) = \begin{pmatrix} -2 \\ 0 \end{pmatrix}.
+	\dot X_*(t) = 2 \begin{pmatrix} -\sin 2t \\ \cos 2t \end{pmatrix}, \qquad t \in \left[0; \frac{\pi}{4}\right].
 \end{equation}
 
 \section{Метод пристрелки}
 \subsection{Пристрелка слева}
-Дополним условие на левом конце интервала условием $\dot X(0) = Y_a = (u_a, w_a)^T$, где компоненты вектора $Y_a$ пока неизвестны.
-Получается задача Коши, которая в виде системы первого порядка для вектора $Z = (x, y, v_x, v_y)^T$, где $v_x = \dot x$, $v_y = \dot y$, с учётом значений параметров \eqref{eq:params} и граничного условия $X(0) = X_a$ имеет вид
+Дополним условие на левом конце интервала условием $\dot X(0) = Y_a = (u_a, w_a)^T$.
+Получается задача Коши, которая в виде системы первого порядка для вектора $Z = (x, y, v_x, v_y)^T$ с учётом значений параметров \eqref{eq:params} и граничного условия $X(0) = X_a$ имеет вид
 \begin{equation}
 	\label{eq:cauchy-left}
 	\begin{gathered}
@@ -91,36 +109,28 @@
 	\end{gathered}
 \end{equation}
 Обозначим компоненты её решения $\tilde x(t; Y_a)$, $\tilde y(t; Y_a)$, а вектор $\tilde X(t; Y_a) = (\tilde x, \tilde y)^T$.
-На правом конце интервала получится вектор $\tilde X(\pi/4; Y_a)$, вообще говоря, не совпадающий с $X_b = (0, 1)^T$.
 Определим функцию невязки
 \begin{equation}
 	\label{eq:Phi}
 	\Phi(Y_a) = \tilde X\!\left(\frac{\pi}{4}; Y_a\right) - X_b
 	= \begin{pmatrix} \tilde x\!\left(\dfrac{\pi}{4}; Y_a\right) \\[2ex] \tilde y\!\left(\dfrac{\pi}{4}; Y_a\right) - 1 \end{pmatrix}.
 \end{equation}
-Вектор $Y_a$ является начальной скоростью решения краевой задачи тогда и только тогда, когда
+Искомая скорость $Y_a$ находится из уравнения
 \begin{equation}
 	\label{eq:Phi-eq}
 	\Phi(Y_a) = 0.
 \end{equation}
 
 \subsection{Пристрелка справа}
-Зададим на правом конце интервала скорость $\dot X(\pi/4) = Y_b = (u_b, w_b)^T$ и проинтегрируем систему \eqref{eq:cauchy-left} с отрицательным шагом $-h$ от $t = \pi/4$ к $t = 0$, взяв в качестве начальных условий $X(\pi/4) = X_b$, $\dot X(\pi/4) = Y_b$.
-В программе интегрирование с отрицательным шагом выполняется через замену независимой переменной $\tau = \pi/4 - t$, после чего задача Коши принимает вид
+Зададим на правом конце интервала скорость $\dot X(\pi/4) = Y_b = (u_b, w_b)^T$.
+Получается задача Коши для той же системы \eqref{eq:cauchy-left} с начальными условиями
 \begin{equation}
 	\label{eq:cauchy-right}
-	\begin{gathered}
-		\begin{cases}
-			\dfrac{dx}{d\tau} = -v_x,                                                                              \\[1.5ex]
-			\dfrac{dy}{d\tau} = -v_y,                                                                              \\[1.5ex]
-			\dfrac{dv_x}{d\tau} = -\left[2 \left(1 - x^2 - y^2\right) v_x - x - 3 \left(x^2 + y^2\right) x\right], \\[1.5ex]
-			\dfrac{dv_y}{d\tau} = -\left[2 \left(1 - x^2 - y^2\right) v_y - y - 3 \left(x^2 + y^2\right) y\right],
-		\end{cases}\\
-		x(0) = 0, \qquad y(0) = 1, \qquad v_x(0) = u_b, \qquad v_y(0) = w_b.
-	\end{gathered}
+	x\!\left(\frac{\pi}{4}\right) = 0, \qquad y\!\left(\frac{\pi}{4}\right) = 1, \qquad
+	v_x\!\left(\frac{\pi}{4}\right) = u_b, \qquad v_y\!\left(\frac{\pi}{4}\right) = w_b,
 \end{equation}
-Здесь значения $x$, $y$, $v_x$, $v_y$ --- функции переменной $\tau$, а узлу $\tau_i = i h$ соответствует момент времени $t = \pi/4 - i h$.
-Получив решение $\tilde X(0; Y_b)$, определим функцию невязки
+интегрируемая с шагом $-h$ от $t = \pi/4$ к $t = 0$.
+Обозначим через $\tilde X(t; Y_b)$ её решение и определим функцию невязки
 \begin{equation}
 	\label{eq:Psi}
 	\Psi(Y_b) = \tilde X(0; Y_b) - X_a
@@ -128,7 +138,7 @@
 \end{equation}
 
 \subsection{Решение уравнений пристрелки методом Ньютона}
-Задачи Коши \eqref{eq:cauchy-left} и \eqref{eq:cauchy-right} решаются методом Рунге~--- Кутты четвёртого порядка с постоянным шагом $h = \dfrac{\pi/4}{n}$ на сетке $t_i = i h$, $i = 0, \dots, n$.
+Задача Коши \eqref{eq:cauchy-left} решается методом Рунге~--- Кутты четвёртого порядка с постоянным шагом $h = \dfrac{\pi/4}{n}$ на сетке $t_i = i h$, $i = 0, \dots, n$.
 Функции $\Phi$ и $\Psi$ нелинейны,
 поэтому уравнения \eqref{eq:Phi-eq} и \eqref{eq:Psi} решаются многомерным методом Ньютона.
 \section{Метод сеток}
@@ -147,7 +157,7 @@
 где $i = 1, \dots, n - 1$.
 
 \subsection{Промежуточная система алгебраических уравнений}
-Подстановка разностей \eqref{eq:fd} в уравнения \eqref{eq:problem-components} даёт для каждого внутреннего узла $i = 1, \dots, n - 1$ два уравнения, связывающих значения искомых функций в трёх соседних узлах $i - 1$, $i$, $i + 1$.
+Подстановка разностей \eqref{eq:fd} в уравнения \eqref{eq:problem-components} даёт для каждого внутреннего узла $i = 1, \dots, n - 1$ два уравнения.
 Введём обозначения
 \begin{equation}
 	\label{eq:notations}
@@ -167,7 +177,6 @@
 	x_0 = 1, \qquad y_0 = 0, \qquad x_n = 0, \qquad y_n = 1,
 \end{equation}
 получим нелинейную систему из $2 (n + 1)$ алгебраических уравнений относительно того же числа неизвестных $(x_0, y_0, x_1, y_1, \dots, x_n, y_n)$.
-Система нелинейна из-за произведений $\left(1 - r_i^2\right) u_i$, $\left(1 - r_i^2\right) w_i$ и $r_i^2 x_i$, $r_i^2 y_i$.
 
 \subsection{Решение системы методом Ньютона}
 Обозначим через $\Mcal = (x_0, y_0, x_1, y_1, \dots, x_n, y_n)^T$ вектор неизвестных системы \eqref{eq:system-components}--\eqref{eq:system-bc}, а через $F(\Mcal)$ --- вектор её невязки.
@@ -179,58 +188,80 @@
 \end{equation}
 
 \section{Результаты}
-Основной расчёт выполнен при $n = 200$, то есть $h = \dfrac{\pi}{800} \approx 3{,}93 \cdot 10^{-3}$; для проверки порядков точности шаг также уменьшался вдвое.
-При пристрелке слева метод Ньютона, стартовавший из состояния покоя $Y^{(0)} = (0, 0)^T$, сошёлся за 7 итераций и дал начальную скорость
-\begin{equation}
-	\label{eq:Ya-num}
-	Y_a = \begin{pmatrix} -7{,}77 \cdot 10^{-11} \\ 2{,}00000 \end{pmatrix},
-\end{equation}
-при пристрелке справа --- тоже за 7 итераций:
-\begin{equation}
-	\label{eq:Yb-num}
-	Y_b = \begin{pmatrix} -2{,}00000 \\ 1{,}02 \cdot 10^{-9} \end{pmatrix}.
-\end{equation}
-Оба вектора отличаются от точных значений \eqref{eq:exact-velocities} не более чем на $10^{-8}$.
-Для метода сеток метод Ньютона, стартовавший из линейной интерполяции \eqref{eq:initial-guess}, сошёлся за 6 итераций.
-
-Обозначим через $X_{\text{л}}$, $X_{\text{п}}$, $X_{\text{с}}$ решения, полученные пристрелкой слева, пристрелкой справа и методом сеток, а через
+Расчёт выполнен при $n = 200$, то есть $h = \dfrac{\pi}{800} \approx 3{,}93 \cdot 10^{-3}$.
+Обозначим через $X_{\text{л}}$, $X_{\text{п}}$, $X_{\text{с}}$ решения, полученные пристрелкой слева, пристрелкой справа и методом сеток, и введём обозначение
 \[
-	\norm{U}_\infty = \max_{0 \le i \le n} \max\left(\abs{u_i}, \abs{w_i}\right)
+	\norm{U}_\infty = \max_{0 \le i \le n} \max\left(\abs{u_i}, \abs{w_i}\right), \qquad U_i = (u_i, w_i)^T.
 \]
---- максимум модуля компонент вектора $U = (u_i, w_i)^T$ по узлам сетки.
-В табл.~\ref{tab:errors} приведены отклонения каждого решения от точного и друг от друга.
-\begin{table}[H]
-	\centering
-	\caption{Максимальные отклонения численных решений от точного и друг от друга}
-	\label{tab:errors}
-	\begin{tabular}{rccccc}
-		\toprule
-		    & \multicolumn{3}{c}{$\norm{X - X_*}_\infty$} & \multicolumn{2}{c}{Разность решений}                                                                                                                      \\
-		\cmidrule(lr){2-4} \cmidrule(lr){5-6}
-		$n$ & $X = X_{\text{л}}$                          & $X = X_{\text{п}}$                   & $X = X_{\text{с}}$     & $\norm{X_{\text{л}} - X_{\text{п}}}_\infty$ & $\norm{X_{\text{л}} - X_{\text{с}}}_\infty$ \\
-		\midrule
-		100 & $3{,}66 \cdot 10^{-9}$                      & $3{,}65 \cdot 10^{-9}$               & $1{,}73 \cdot 10^{-5}$ & $1{,}09 \cdot 10^{-11}$                     & $1{,}73 \cdot 10^{-5}$                      \\
-		200 & $2{,}29 \cdot 10^{-10}$                     & $2{,}29 \cdot 10^{-10}$              & $4{,}32 \cdot 10^{-6}$ & $3{,}42 \cdot 10^{-13}$                     & $4{,}32 \cdot 10^{-6}$                      \\
-		400 & $1{,}43 \cdot 10^{-11}$                     & $1{,}43 \cdot 10^{-11}$              & $1{,}08 \cdot 10^{-6}$ & $1{,}16 \cdot 10^{-14}$                     & $1{,}08 \cdot 10^{-6}$                      \\
-		800 & $8{,}91 \cdot 10^{-13}$                     & $8{,}92 \cdot 10^{-13}$              & $2{,}70 \cdot 10^{-7}$ & $2{,}22 \cdot 10^{-16}$                     & $2{,}70 \cdot 10^{-7}$                      \\
-		\bottomrule
-	\end{tabular}
-\end{table}
-
-Из табл.~\ref{tab:errors} видно, что решения, полученные пристрелкой слева и справа, совпадают между собой с точностью не хуже $10^{-11}$, а их отличие от решения методом сеток равно погрешности самого метода сеток.
-При удвоении числа узлов погрешность пристрелки уменьшается в $16$ раз, что соответствует четвёртому порядку метода Рунге~--- Кутты, а погрешность метода сеток --- в $4$ раза, что соответствует второму порядку центральных разностей \eqref{eq:fd}.
+Отклонения решений от точного и друг от друга равны
+\begin{equation}
+	\begin{aligned}
+		\norm{X_{\text{л}} - X_*}_\infty          & = 2{,}29 \cdot 10^{-10}, \\
+		\norm{X_{\text{п}} - X_*}_\infty          & = 2{,}29 \cdot 10^{-10}, \\
+		\norm{X_{\text{с}} - X_*}_\infty          & = 4{,}32 \cdot 10^{-6},  \\
+		\norm{X_{\text{л}} - X_{\text{п}}}_\infty & = 3{,}42 \cdot 10^{-13}, \\
+		\norm{X_{\text{л}} - X_{\text{с}}}_\infty & = 4{,}32 \cdot 10^{-6}.
+	\end{aligned}
+\end{equation}
 На рис.~\ref{fig:solution} приведены компоненты решения, полученного тремя методами, на рис.~\ref{fig:errors} --- отклонения численных решений от точного.
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{solution.pdf}
+	\pgfplotstableread{../shoot_left.dat}\tableleft
+	\pgfplotstableread{../shoot_right.dat}\tableright
+	\pgfplotstableread{../grid.dat}\tablegrid
+	\begin{tikzpicture}
+		\begin{groupplot}[
+				plot design,
+				group style = {group size = 2 by 1, horizontal sep = 2cm},
+				width = 0.43\textwidth, height = 7cm,
+				ymin = -0.1, ymax = 1.15,
+				ytick = {0, 0.2, ..., 1},
+			]
+			\nextgroupplot[ylabel = $x(t)$]
+			\addplot[exact, domain = 0:pi/4, samples = 200] {cos(deg(2*x))};
+			\addlegendentry{точное решение}
+			\addplot[shooting left] table[y index = 1] {\tableleft};
+			\addlegendentry{пристрелка слева}
+			\addplot[shooting right] table[y index = 1] {\tableright};
+			\addlegendentry{пристрелка справа}
+			\addplot[grid marks] table[y index = 1] {\tablegrid};
+			\addlegendentry{метод сеток}
+			\nextgroupplot[ylabel = $y(t)$]
+			\addplot[exact, domain = 0:pi/4, samples = 200] {sin(deg(2*x))};
+			\addplot[shooting left] table[y index = 2] {\tableleft};
+			\addplot[shooting right] table[y index = 2] {\tableright};
+			\addplot[grid marks] table[y index = 2] {\tablegrid};
+		\end{groupplot}
+	\end{tikzpicture}
 	\caption{Компоненты решения краевой задачи при $n = 200$: пристрелка слева, пристрелка справа и метод сеток (маркеры --- каждый десятый узел сетки). Толстая линия --- точное решение \eqref{eq:exact}.}
 	\label{fig:solution}
 \end{figure}
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.62\textwidth]{errors.pdf}
+	\pgfplotstableread{../errors.dat}\tableerrors
+	\begin{tikzpicture}
+		\begin{axis}[
+				plot design,
+				width = 0.62\textwidth, height = 7.5cm,
+				ymode = log, log basis y = 10,
+				ymin = 1e-17, ymax = 3e-5,
+				ytick = {1e-16, 1e-14, 1e-12, 1e-10, 1e-8, 1e-6},
+				filter discard warning = false,
+				ylabel = $\abs{X - X_*}$,
+			]
+			\addplot[shooting left] table[y index = 1] {\tableerrors};
+			\addlegendentry{пристрелка слева}
+			\addplot[shooting right] table[y index = 2] {\tableerrors};
+			\addlegendentry{пристрелка справа}
+			\addplot[grid method] table[y index = 3] {\tableerrors};
+			\addlegendentry{метод сеток}
+		\end{axis}
+	\end{tikzpicture}
 	\caption{Отклонения численных решений от точного при $n = 200$.}
 	\label{fig:errors}
 \end{figure}
+
+Решения, полученные пристрелкой слева и справа, совпадают между собой, а их отличие от решения методом сеток равно погрешности самого метода сеток.
+Из рис.~\ref{fig:errors} видно, что пристрелка точнее: отклонение её решения от точного на четыре порядка меньше, чем у метода сеток.
 
 \end{document}
